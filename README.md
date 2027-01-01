@@ -89,7 +89,7 @@ with links to Lean's and Temporal's own documentation:
 - [Proofs](https://pklewing.github.io/lean-temporal-sdk/proofs/): theorems about a Workflow and its codecs, and the
   purity check.
 
-Until the repository is public, build the guide with `scripts/docs.sh`
+To build the guide locally, run `scripts/docs.sh`
 (see [`docs/README.md`](docs/README.md)).
 
 ## Install
@@ -116,8 +116,10 @@ minutes (generated protobuf types).
 | macOS x86-64 (Intel) | ✓ tested locally |
 | Windows | – |
 
-Once the repository is public, [Reservoir](https://reservoir.lean-lang.org)
-lists the package automatically.
+[Reservoir](https://reservoir.lean-lang.org) lists public Lean packages that
+meet its [inclusion criteria](https://reservoir.lean-lang.org/inclusion-criteria),
+among them at least two GitHub stars; until it lists this one, `require` it
+from git as above.
 
 ## Feature tour
 
@@ -622,8 +624,8 @@ TEMPORAL_NAMESPACE=my-ns.my-account TEMPORAL_ADDRESS=… TEMPORAL_API_KEY=… sc
 
 To build and test the SDK itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 The developer guide is a [Verso](https://github.com/leanprover/verso) site in
-[`docs/`](docs/), built with `scripts/docs.sh`; it will be published at
-<https://pklewing.github.io/lean-temporal-sdk/> once the repository is public. How a version
+[`docs/`](docs/), built with `scripts/docs.sh` and published at
+<https://pklewing.github.io/lean-temporal-sdk/>. How a version
 is released: [RELEASING.md](RELEASING.md).
 
 ## License

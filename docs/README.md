@@ -1,8 +1,8 @@
 # Developer guide
 
 The user guide of the Lean Temporal SDK, a [Verso](https://github.com/leanprover/verso)
-manual. It will be published on GitHub Pages at
-<https://pklewing.github.io/lean-temporal-sdk/> once the repository is public.
+manual, published on GitHub Pages at
+<https://pklewing.github.io/lean-temporal-sdk/>.
 
 - `Guide.lean`, `Guide/`: the text, one module per chapter.
 - `quickstart/`: the package the first quickstart builds, file for file.
