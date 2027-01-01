@@ -71,17 +71,18 @@ jobs:
           path: docs/_out/html-multi
 
       - name: Upload the site for GitHub Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.private
         uses: actions/upload-pages-artifact@v5
         with:
           path: docs/_out/html-multi
 
   # Does nothing while the repository is private. Turning Pages on (source
   # "GitHub Actions") is a maintainer step, once the repository is public;
-  # see RELEASING.md.
+  # see RELEASING.md. A manual run on main deploys too: a re-run of an older
+  # push run would not, as it keeps that run's event, taken while private.
   deploy:
     needs: docs
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-latest
     permissions:
       pages: write
