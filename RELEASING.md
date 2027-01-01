@@ -41,8 +41,9 @@ needs no step of its own: the guide on Pages follows `main`.
 
 Turning Pages on (once, when the repository is public):
 1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
-2. Re-run the workflow `Docs` on `main` (Actions → Docs → Run workflow), or
-   merge any pull request.
+2. Start the workflow `Docs` on `main` (Actions → Docs → Run workflow), or
+   merge any pull request. Re-running a run from before the repository was
+   public does not deploy: it keeps that run's event, which says private.
 3. Check <https://pklewing.github.io/lean-temporal-sdk/> and the link in the
    README.
 
