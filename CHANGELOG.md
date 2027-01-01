@@ -11,7 +11,7 @@ stay here as a record of what they brought.
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-30
+## [0.3.0] - 2027-01-01
 
 The first public version: a developer guide with quickstarts, unit tests of
 workflows without a server, and the JSON defaults law without a condition.
