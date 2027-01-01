@@ -58,6 +58,8 @@ pins at that tag; then run `lake update` in `docs/` and `docs/examples/`.
 ## Reservoir
 
 [Reservoir](https://reservoir.lean-lang.org) lists public Lean packages on
-GitHub automatically; there is nothing to submit. Its builds need only Lake:
+GitHub automatically once they meet its
+[inclusion criteria](https://reservoir.lean-lang.org/inclusion-criteria)
+(among them at least two GitHub stars); there is nothing to submit. Its builds need only Lake:
 the default target is the library, and only executables link the Rust
 bridge.
