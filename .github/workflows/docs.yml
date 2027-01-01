@@ -1,0 +1,94 @@
+name: Docs
+
+# The developer guide (docs/): built on every PR and push to main and
+# uploaded as an artifact for review; deployed to GitHub Pages from main once
+# the repository is public (on GitHub Free, Pages serves public repositories
+# only). Separate from CI's build-and-test, which the ruleset requires.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# One deployment at a time; a newer push to main replaces a waiting one.
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Read-only token by default: pull requests from forks run with it too
+# (pull_request, never pull_request_target), and no job uses secrets.
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Lean (elan)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # The SDK's own build (generated protos, ~10 min cold), restored from
+      # the build-and-test job's cache and never saved from here: the guide's
+      # examples build the SDK in its own .lake (path dependency, shared
+      # packages directory).
+      - name: Restore the SDK's Lake cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'Temporal/Proto/Generated.lean') }}
+          restore-keys: lake-${{ runner.os }}-${{ runner.arch }}-
+
+      # Verso and its dependencies, the guide's own build, and SubVerso's
+      # extractor, which the examples package checks out into the SDK's
+      # packages directory.
+      - name: Guide Lake cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            docs/.lake
+            docs/examples/.lake
+            .lake/packages/subverso
+          # Saved once per Verso version; the guide's own modules are cheap
+          # to rebuild.
+          key: docs-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docs/lean-toolchain', 'docs/lake-manifest.json', 'docs/examples/lake-manifest.json') }}
+
+      - name: Build the guide (examples, then the site)
+        run: scripts/docs.sh
+
+      - name: Upload the site for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: guide-html
+          path: docs/_out/html-multi
+
+      - name: Upload the site for GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/_out/html-multi
+
+  # Does nothing while the repository is private. Turning Pages on (source
+  # "GitHub Actions") is a maintainer step, once the repository is public;
+  # see RELEASING.md.
+  deploy:
+    needs: docs
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

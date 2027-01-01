@@ -1,0 +1,46 @@
+# cargo-deny configuration for the Rust bridge: every crate that ends
+# up in the static library has a license on this list. CI runs
+# `cargo deny check licenses` (see .github/workflows/ci.yml); locally:
+#   (cd bridge && cargo deny check licenses)
+
+[graph]
+# The bridge is built for Linux and macOS (x86-64, arm64).
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-apple-darwin",
+  "aarch64-apple-darwin",
+]
+all-features = false
+
+[licenses]
+# Permissive licenses that only ask for the notice to be kept
+# (THIRD_PARTY_NOTICES.md).
+allow = [
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "0BSD",
+  "Unicode-3.0",
+  "CC0-1.0",
+  "Unlicense",
+]
+confidence-threshold = 0.9
+exceptions = [
+  # File-level copyleft: the crate's own files stay under MPL-2.0 and their
+  # source is on crates.io; the bridge does not modify them. Pulled in by
+  # temporalio-common through dirs → dirs-sys.
+  { allow = ["MPL-2.0"], crate = "option-ext" },
+]
+
+# Temporal's crates name their license only as a file (LICENSE.txt); cargo-deny
+# reads MIT from it (warning `no-license-field`). It is reproduced in
+# THIRD_PARTY_NOTICES.md.
+
+[licenses.private]
+# The bridge itself (publish = false) is MIT like the rest of the repository.
+ignore = true

@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in the SDK, the bridge or the scripts does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a security problem, please use private
+        vulnerability reporting instead (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: A minimal workflow or command, ideally one that runs without a server (the test harness or a replay test).
+      render: lean
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Error messages, a failing test's output, or the workflow history (leave out keys, certificates and namespace names).
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: SDK version or commit
+      placeholder: v0.2.0
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: OS and CPU, Lean version (`lean --version`), Temporal server or CLI version
+      placeholder: Ubuntu 24.04 x86_64, Lean 4.32.0, temporal CLI 1.6.1
+    validations:
+      required: true

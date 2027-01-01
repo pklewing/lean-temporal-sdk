@@ -1,0 +1,170 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Read-only token by default: pull requests from forks run with it too
+# (pull_request, never pull_request_target), and no job uses secrets.
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux only: macOS runners cost ten times the minutes. macOS (Intel)
+        # is tested locally instead; the matrix keeps the check's name.
+        os: [ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The public files name no planning IDs and do not point into the
+      # maintainers' notes; cheap, so it runs first.
+      - name: Public files stand on their own
+        run: scripts/check-public-tree.sh
+
+      - name: Install Lean (elan)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # The built bridge, reused while its sources and the Lean toolchain (its
+      # C glue includes lean.h) are unchanged; cached from a copy outside
+      # bridge/target, which rust-cache cleans of workspace artifacts.
+      # Every crate linked into the bridge has an allowed license
+      # (bridge/deny.toml). Runs even when the bridge is cached.
+      # A prebuilt cargo-deny binary: the cargo-deny action builds a Docker
+      # image on every run.
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      - name: License check of Rust dependencies (cargo deny)
+        working-directory: bridge
+        run: cargo deny --locked check licenses
+
+      # Formatting of the bridge: cheap, runs on every PR.
+      - name: Rust formatting (cargo fmt --check)
+        working-directory: bridge
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --check
+
+      - name: Lake cache
+        uses: actions/cache@v6
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'Temporal/Proto/Generated.lean') }}
+          restore-keys: lake-${{ runner.os }}-${{ runner.arch }}-
+
+      # The bridge library with Lake's trace of it (sources and Lean
+      # toolchain): restored, Lake finds it up to date and runs no
+      # cargo. Lake needs .lake/packages to load the lakefile, so this comes
+      # after the Lake cache.
+      - name: Bridge cache
+        id: bridge-cache
+        uses: actions/cache@v6
+        with:
+          path: .bridge-cache
+          key: bridge-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'bridge/Cargo.toml', 'bridge/Cargo.lock', 'bridge/build.rs', 'bridge/src/**', 'bridge/c/**') }}
+
+      - name: Rust cache
+        if: steps.bridge-cache.outputs.cache-hit != 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bridge
+          # Own key: the cache holds clippy's check artifacts of the
+          # dependencies as well, so clippy stays warm.
+          key: clippy
+
+      - name: Build Rust bridge (lake build bridge runs cargo)
+        if: steps.bridge-cache.outputs.cache-hit != 'true'
+        run: |
+          lake build bridge
+          mkdir -p .bridge-cache
+          cp bridge/target/release/libtemporal_lean_bridge.a* .bridge-cache/
+
+      # Lints of the bridge, only when its sources changed (the bridge
+      # cache missed): with a restored bridge there is no cargo build to reuse,
+      # and clippy would check every dependency cold. Same profile and lock
+      # file as the build, so the build script's output is reused.
+      - name: Rust lints (cargo clippy)
+        if: steps.bridge-cache.outputs.cache-hit != 'true'
+        working-directory: bridge
+        run: |
+          export LEAN_PREFIX="$(cd .. && lean --print-prefix)"
+          cargo clippy --release --locked -- -D warnings
+
+      - name: Restore cached bridge
+        if: steps.bridge-cache.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p bridge/target/release
+          cp .bridge-cache/libtemporal_lean_bridge.a* bridge/target/release/
+
+      - name: Build Lean library (generated protos take ~10 min uncached)
+        run: lake build
+
+      - name: Unit tests
+        run: lake test
+
+      # The harness tests on their own: Temporal.Testing imports no
+      # bridge, so an executable that uses only it links none.
+      - name: Test harness without the bridge
+        run: scripts/harness-test.sh
+
+      - name: Purity check of workflow code
+        run: lake build Tests.Purity
+
+      - name: Build example worker and replay test
+        run: lake build greeting-worker replay-test client-test
+
+      - name: Replay recorded histories (Tests/histories, no server)
+        run: .lake/build/bin/replay-test Tests/histories
+
+      - name: Dependent package, require alone
+        run: scripts/dependent-test.sh
+
+      - name: Set up Python for the cross-SDK failure test
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: Tests/python/requirements.txt
+
+      - name: Install the Temporal Python SDK
+        run: python -m pip install -r Tests/python/requirements.txt
+
+      - name: Install Temporal CLI
+        run: |
+          curl -sSf https://temporal.download/cli.sh | sh
+          echo "$HOME/.temporalio/bin" >> "$GITHUB_PATH"
+
+      - name: Integration test against a Temporal dev server
+        timeout-minutes: 10
+        run: scripts/integration-test.sh
+
+      # The guide's first quickstart, from an empty directory: build
+      # the reader's package, run its worker and starter against a dev server.
+      - name: First quickstart of the guide against a dev server
+        timeout-minutes: 10
+        run: scripts/quickstart-test.sh
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-logs-${{ matrix.os }}
+          path: |
+            /tmp/lean-temporal-*.log
+            /tmp/lean-temporal-histories/
+          if-no-files-found: ignore

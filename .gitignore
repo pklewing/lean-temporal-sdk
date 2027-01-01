@@ -1,0 +1,13 @@
+/.lake/
+/bridge/target/
+*.olean
+.DS_Store
+
+/.bridge-cache/
+__pycache__/
+/Tests/dependent/.lake/
+/Tests/dependent/lake-manifest.json
+# The guide (docs/): build output of the Verso site and its examples
+/docs/.lake/
+/docs/examples/.lake/
+/docs/_out/
