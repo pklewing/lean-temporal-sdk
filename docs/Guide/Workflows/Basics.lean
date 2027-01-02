@@ -166,6 +166,4 @@ def counted : Workflow := countedDef.implWith {} {} countedBody
 
 The state is what signal, query and update handlers work on: a query reads
 it, a signal or an update changes it, and the body waits for a change with
-`Wf.waitUntil`. The README's
-[feature tour](https://github.com/pklewing/lean-temporal-sdk#signals-queries-and-updates)
-shows handlers until they have a page here.
+`Wf.waitUntil`; see {ref "message-passing"}[Workflow message passing].
