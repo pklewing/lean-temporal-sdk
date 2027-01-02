@@ -112,7 +112,10 @@ def mtlsConnection : IO ConnectionOptions := do
 
 A Cloud Namespace is named `<namespace>.<account>`: set it in the Worker's
 options (field `«namespace»`) and as the second argument of `Client.connect`.
-Certificates and keys are never logged.
+Certificates and keys are never logged. The
+{ref "temporal-client"}[Temporal Client] page has the details: TLS for a
+self-hosted Temporal Service, all environment variables, and the Cloud
+endpoints.
 
 # Run a versioned Worker
 
