@@ -47,7 +47,8 @@ its own:
   attempt.
 * `taskQueue`: the Task Queue of the Worker that runs the Activity, if not the
   Workflow's own.
-* `cancellation`: what cancelling the call waits for.
+* `cancellation`: what cancelling the call waits for; see
+  {ref "cancellation"}[Cancellation].
 
 ```anchor options
 /-- Options for one call, overriding the definition's defaults. -/
@@ -57,7 +58,8 @@ def shipFast (req : ShipmentRequest) : Wf Shipment :=
 ```
 
 Schedule-to-close and schedule-to-start timeouts are not supported yet; limit
-the attempts with the retry policy instead. See Temporal's
+the attempts with the retry policy instead; see
+{ref "failure-handling"}[Failure handling]. See Temporal's
 [Activity timeouts](https://docs.temporal.io/encyclopedia/detecting-activity-failures).
 
 # Get the results of an Activity Execution
@@ -95,7 +97,8 @@ def shipBoth (a b : ShipmentRequest) : Wf (List String) := do
 
 `Wf.executeAll` runs one Activity for a list of inputs at once. Timers are
 Futures too (`Wf.startTimer`), so `Wf.race` can put a deadline on an
-Activity, and `Wf.first` cancels the ones that lose.
+Activity, and `Wf.first` cancels the ones that lose (see
+{ref "cancellation"}[Cancellation]).
 
 A short Activity can also run as a _local Activity_, in the Worker that runs
 the Workflow and without a round trip through the server:

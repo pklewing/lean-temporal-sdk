@@ -23,6 +23,14 @@ stay here as a record of what they brought.
   client, signal-with-start and update-with-start and their conflict
   defaults, testing handlers with the harness, and what is not supported
   yet. The README's signals section points to it.
+- Guide pages "Failure handling" and "Cancellation": `Temporal.Failure` and
+  its kinds, raising typed and non-retryable failures from activities, retry
+  policies and timeouts, handling an activity's failure in a workflow,
+  failing a workflow, workflow task failures, failures across SDKs; one-shot
+  cancel requests, cleanup before closing as canceled, activity heartbeats
+  and cancellation types, `Wf.first`, cancelling child workflows, terminate
+  and reset; testing both with the harness, and what is not supported yet.
+  The README's failures and cancellation sections point to them.
 
 ## [0.3.0] - 2027-01-01
 
