@@ -325,8 +325,8 @@ def terminateAll (client : Client) : IO Unit := do
 ```
 
 Both act on the Workflow's latest run, so a Workflow that continued as new
-is still reached. See Temporal's
-[Cancellation and termination](https://docs.temporal.io/encyclopedia/workflow/cancellation-and-termination).
+is still reached. How the Workflow handles a cancel request is on the
+{ref "cancellation"}[Cancellation] page.
 
 # Talk to a running Workflow
 

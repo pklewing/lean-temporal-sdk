@@ -166,52 +166,17 @@ signal-with-start and update-with-start).
 
 ### Failures
 
-Errors are Temporal's structured failures (`Temporal.Failure`): a message,
-a kind (application error with a type, non-retryable flag and details;
-activity, child workflow, timeout, cancellation) and a cause. They travel
-between SDKs intact: a Python `ApplicationError(type="ValueError",
-non_retryable=True)` reaches a Lean workflow with its type and details, and a
-Lean activity's failure reaches a Python workflow as an `ApplicationError`
-(tested both ways against the Python SDK).
-
-```lean
--- An activity that fails for good: no retries, whatever the policy says.
-def reserve : Activity := reserveDef.implExcept fun item =>
-  throw (.application s!"{item} is out of stock" "OutOfStock" (nonRetryable := true))
-
--- A workflow that looks at why an activity failed.
-match ← Wf.tryExecuteActivity reserveDef item with
-| .ok n => ...
-| .error f => match f.applicationCause? with
-  | some { info := .application "OutOfStock" .., .. } => Wf.failWith "sold out" "SoldOut"
-  | _ => Wf.throw f
-```
+Moved to the guide:
+[Failure handling](https://pklewing.github.io/lean-temporal-sdk/workflows/failure-handling/)
+(`Temporal.Failure`, retry policies and timeouts, handling an activity's
+failure, failing a workflow, failures across SDKs).
 
 ### Cancellation
 
-Cancellation works as in the Python SDK: a request (`h.cancel` from the
-client) cancels everything the workflow is waiting for, the waiting step sees
-a cancellation, and the workflow decides what to do next, e.g. clean up and
-close as Canceled. `Wf.first` races futures and cancels the losers. An
-activity learns of a cancellation through its heartbeats:
-
-```lean
-def slowWork : Activity := slowWorkDef.implWith fun ctx ms => do
-  for step in [0:ms / 100] do
-    ctx.heartbeat #[Payload.ofValue step]   -- progress, and the way to hear about a cancel
-    ctx.checkCancelled                       -- stops with a cancellation once asked to
-    IO.sleep 100
-  return s!"worked {ms} ms"
-
-def cancellableBody (ms : Nat) : Wf String := do
-  match ← Wf.tryExecuteActivity slowWorkDef ms with
-  | .ok r => return r
-  | .error f =>
-    if f.isCanceled then
-      let _ ← Wf.executeActivity cleanupDef "slow_work"   -- cleanup still runs
-      Wf.cancelled                                        -- close as Canceled
-    else Wf.throw f
-```
+Moved to the guide:
+[Cancellation](https://pklewing.github.io/lean-temporal-sdk/workflows/cancellation/)
+(one-shot cancel requests, cleanup, activity heartbeats and cancellation
+types, `Wf.first`, terminate and reset).
 
 ### Local activities
 

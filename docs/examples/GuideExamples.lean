@@ -2,6 +2,8 @@ import HelloTemporal
 import GuideExamples.Activities
 import GuideExamples.Workflows
 import GuideExamples.MessagePassing
+import GuideExamples.Failures
+import GuideExamples.Cancellation
 import GuideExamples.Workers
 import GuideExamples.Client
 import GuideExamples.TestWithoutServer

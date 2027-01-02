@@ -2,6 +2,8 @@ import VersoManual
 
 import Guide.Workflows.Basics
 import Guide.Workflows.MessagePassing
+import Guide.Workflows.FailureHandling
+import Guide.Workflows.Cancellation
 
 open Verso.Genre Manual
 
@@ -16,3 +18,7 @@ A Workflow is a durable program: a `Wf` program of steps that Temporal records i
 {include 1 Guide.Workflows.Basics}
 
 {include 1 Guide.Workflows.MessagePassing}
+
+{include 1 Guide.Workflows.FailureHandling}
+
+{include 1 Guide.Workflows.Cancellation}

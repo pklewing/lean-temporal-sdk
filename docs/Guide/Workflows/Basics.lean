@@ -67,8 +67,9 @@ def greetingsDef : Workflow.Definition GreetingsInput GreetingsResult :=
 The body returns the result, which the output codec encodes. It fails the
 Workflow with `Wf.failWith`, an application failure with a type and,
 optionally, marked non-retryable; an Activity failure that the body does not
-handle fails the Workflow as well. `Workflow.Definition.impl` puts definition
-and body together:
+handle fails the Workflow as well (see
+{ref "failure-handling"}[Failure handling]). `Workflow.Definition.impl` puts
+definition and body together:
 
 ```anchor body
 /-- Greets each name in turn, pausing between them. -/

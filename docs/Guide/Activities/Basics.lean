@@ -99,7 +99,8 @@ def ship : Activity := shipDef.implExcept fun req => do
 A failure reaches the calling Workflow as an Activity failure, with the
 application failure as its cause, its type and its details intact, also
 across SDKs. A retry policy can name failure types that are never retried
-(`RetryPolicy.nonRetryableErrorTypes`).
+(`RetryPolicy.nonRetryableErrorTypes`). See
+{ref "failure-handling"}[Failure handling].
 
 # Use the Activity context
 
@@ -125,7 +126,9 @@ def importRows : Activity := importRowsDef.implWith fun ctx rows => do
 
 With a heartbeat timeout, an attempt that stops heartbeating counts as failed
 and is retried; the next attempt finds the last details in
-`ctx.heartbeatDetails` and can continue from there.
+`ctx.heartbeatDetails` and can continue from there. See
+{ref "cancellation"}[Cancellation] for how an Activity stops when it is
+cancelled.
 
 # Customize your Activity Type
 
