@@ -11,6 +11,14 @@ stay here as a record of what they brought.
 
 ## [Unreleased]
 
+### Added
+- Guide page "Temporal Client": connect to a development server, a
+  self-hosted service over TLS or mutual TLS, and Temporal Cloud with an API
+  key or a client certificate; start a workflow (task queue, workflow id,
+  conflicts, timeouts), get its result, describe, list and count runs, cancel
+  and terminate them, and what the client does not offer yet. The README's
+  client and TLS sections point to it.
+
 ## [0.3.0] - 2027-01-01
 
 The first public version: a developer guide with quickstarts, unit tests of

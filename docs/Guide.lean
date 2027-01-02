@@ -4,6 +4,7 @@ import Guide.Quickstart
 import Guide.Activities
 import Guide.Workflows
 import Guide.Workers
+import Guide.Client
 import Guide.Testing
 import Guide.Proofs
 
@@ -42,6 +43,7 @@ continue with these pages:
 * {ref "workflow-basics"}[Workflow basics]
 * {ref "activity-execution"}[Start an Activity Execution]
 * {ref "worker-process"}[Run a Worker]
+* {ref "temporal-client"}[Temporal Client]
 
 *Temporal code in Lean*
 
@@ -100,7 +102,7 @@ its properties proved in Lean ({ref "prove-a-property"}[Prove a property]).
 
 The SDK also supports signals, queries and updates, child Workflows,
 cancellation, continue-as-new, patching and Worker Deployment Versioning,
-local Activities, payload codecs, search attributes and TLS. Until each has a
+local Activities, payload codecs and search attributes. Until each has a
 page here, the [feature tour](https://github.com/pklewing/lean-temporal-sdk#feature-tour)
 in the README shows it. Nexus is not supported yet, and neither is Windows.
 
@@ -111,7 +113,7 @@ in the README shows it. Nexus is not supported yet, and neither is Windows.
   the [changelog](https://github.com/pklewing/lean-temporal-sdk/blob/main/CHANGELOG.md)
 * The API is documented in the SDK's sources: `Temporal/Workflow.lean`
   (Workflow steps), `Temporal/Worker.lean` (Activities and Workers),
-  `Temporal/Client.lean` (the Client)
+  `Temporal/Client.lean` (the {ref "temporal-client"}[Client])
 * [Temporal's documentation](https://docs.temporal.io/), for Temporal's
   concepts, and [Lean's documentation](https://lean-lang.org/learn/), for Lean
 
@@ -127,6 +129,8 @@ Questions, bugs and ideas are welcome as
 {include 1 Guide.Workflows}
 
 {include 1 Guide.Workers}
+
+{include 1 Guide.Client}
 
 {include 1 Guide.Testing}
 

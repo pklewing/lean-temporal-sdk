@@ -84,6 +84,8 @@ with links to Lean's and Temporal's own documentation:
   [`docs/quickstart`](docs/quickstart));
 - [Activities](https://pklewing.github.io/lean-temporal-sdk/activities/), [Workflows](https://pklewing.github.io/lean-temporal-sdk/workflows/) and
   [Workers](https://pklewing.github.io/lean-temporal-sdk/workers/): the basics of each;
+- [Client](https://pklewing.github.io/lean-temporal-sdk/client/): connect to a local Temporal Service or Temporal
+  Cloud, start Workflows and get their results, list, cancel and terminate them;
 - [Testing](https://pklewing.github.io/lean-temporal-sdk/testing/): without a server, with stubbed Activities and a
   simulated clock, and by replaying recorded histories;
 - [Proofs](https://pklewing.github.io/lean-temporal-sdk/proofs/): theorems about a Workflow and its codecs, and the
@@ -470,30 +472,13 @@ it encodes (`Codec.jsonDefaults_lawful`, no condition to discharge; see
 
 ### Client
 
-The client (`Temporal.Client`) starts workflows and waits for their
-results, typed by the same definitions as the workers:
+The [Temporal Client](https://pklewing.github.io/lean-temporal-sdk/client/temporal-client/)
+page of the guide shows how to connect (TLS, mutual TLS, API keys, Temporal
+Cloud), start a workflow and get its result, describe, list and count runs,
+and cancel or terminate them.
 
-```lean
-let client ← Client.connect                       -- localhost:7233, namespace "default"
-let h ← client.start greetingDef "Lean" { id := "greet-1", taskQueue := "lean-greeting" }
-match ← h.result with                             -- waits; follows continue-as-new and retries
-| .ok greeting => IO.println greeting            -- "Hello, Lean!"
-| .error f => IO.eprintln s!"failed: {f}"         -- failure, timeout, cancel, terminate
-let d ← h.describe                                -- status, type, queue, times, history length
-```
-
-`list` and `count` find runs by a visibility query, as in the `temporal`
-CLI and the other SDKs:
-
-```lean
-let n ← client.count "WorkflowType = 'order' AND ExecutionStatus = 'Running'"
-for d in ← client.list "WorkflowType = 'order' AND ExecutionStatus = 'Running'" do
-  (client.handle orderDef d.workflowId d.runId).terminate "cleanup"
-let page ← client.listPage "WorkflowType = 'greeting'" (pageSize := 50)   -- or page by page
-```
-
-The handle also talks to the running workflow, typed by the same signal,
-query and update definitions its handlers use:
+A workflow handle also talks to the running workflow, typed by the same
+signal, query and update definitions its handlers use:
 
 ```lean
 let h ← client.start orderDef () { id := "order-1", taskQueue := "lean-greeting" }
@@ -521,43 +506,10 @@ not decode (`DecodeError`) arrive as a `Failure`. `h.startUpdate` returns an
 `UpdateHandle` once the workflow has accepted the update; an update id makes
 sending it again safe.
 
-`StartOptions` set timeouts, a retry policy, and what happens when the
-workflow id is taken (`onConflict := .fail | .useExisting |
-.terminateExisting`); a rejected call throws an `IO` error naming the gRPC
-status, e.g. `StartWorkflowExecution: ALREADY_EXISTS: …`.
-
 ### TLS, mutual TLS, API keys, Temporal Cloud
 
-Workers and clients take `ConnectionOptions`: address, TLS (server CA,
-server name, client certificate and key) and API key, passed to Core's own
-connection options. A plain address string converts to one. The examples
-read them from the environment variables of the `temporal` CLI:
-
-```lean
-let connection ← ConnectionOptions.fromEnv     -- TEMPORAL_ADDRESS, TEMPORAL_TLS_*, TEMPORAL_API_KEY
-runWorker { connection, taskQueue := "lean-greeting" } workflows activities
-let client ← Client.connect connection (namespace := "my-ns.my-account")
-```
-
-For Temporal Cloud with an API key:
-
-```bash
-export TEMPORAL_ADDRESS=<region>.<cloud-provider>.api.temporal.io:7233
-export TEMPORAL_API_KEY=…            # turns TLS on; the system's CA roots verify the server
-```
-
-and the namespace (`my-ns.my-account`) in `WorkerOptions.namespace` and
-`Client.connect`. With mutual TLS instead, set `TEMPORAL_ADDRESS` to the
-namespace endpoint (`my-ns.my-account.tmprl.cloud:7233`) and
-`TEMPORAL_TLS_CERT_PATH`/`TEMPORAL_TLS_KEY_PATH`. Certificates and keys are
-never logged: `toString` on the options names only which are set. Tested
-against a local TLS proxy in front of the dev server. To check against your
-own Temporal Cloud namespace (an activity, signal-with-start, query, update,
-describe, list; no namespace setup needed):
-
-```bash
-TEMPORAL_NAMESPACE=my-ns.my-account TEMPORAL_ADDRESS=… TEMPORAL_API_KEY=… scripts/cloud-smoke-test.sh
-```
+Moved to the guide:
+[Temporal Client](https://pklewing.github.io/lean-temporal-sdk/client/temporal-client/#Lean-SDK-developer-guide--Client--Temporal-Client--Connect-to-Temporal-Cloud).
 
 ## Architecture
 
