@@ -333,9 +333,8 @@ is still reached. See Temporal's
 The handle also sends Signals, Queries and Updates to the Workflow (`h.signal`,
 `h.query`, `h.update`), typed by the same definitions as the Workflow's
 handlers, and `client.signalWithStart` and `client.updateWithStart` start the
-Workflow if it is not running. Until this guide has a page on message passing,
-the README's [feature tour](https://github.com/pklewing/lean-temporal-sdk#signals-queries-and-updates)
-shows them.
+Workflow if it is not running. See
+{ref "message-passing"}[Workflow message passing].
 
 # Not supported yet
 

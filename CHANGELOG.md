@@ -18,6 +18,11 @@ stay here as a record of what they brought.
   conflicts, timeouts), get its result, describe, list and count runs, cancel
   and terminate them, and what the client does not offer yet. The README's
   client and TLS sections point to it.
+- Guide page "Workflow message passing": workflow state, query, signal and
+  update handlers with validators, `Wf.waitUntil`, sending messages from the
+  client, signal-with-start and update-with-start and their conflict
+  defaults, testing handlers with the harness, and what is not supported
+  yet. The README's signals section points to it.
 
 ## [0.3.0] - 2027-01-01
 

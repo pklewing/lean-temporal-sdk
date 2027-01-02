@@ -159,35 +159,10 @@ deterministic generator, so a replay issues the same id.
 
 ### Signals, queries and updates
 
-Signals, queries and updates are handlers over the workflow's state. A
-workflow with state `σ` is a `StWf σ α` program (`Wf α` is `StWf Unit α`);
-handlers are pure functions on `σ`, and the program waits for them with
-`Wf.waitUntil`:
-
-```lean
-structure Order where
-  items : List String := []
-  approved : Bool := false
-
-def orderHandlers : Handlers Order :=
-  { signals := [addItem.handle fun s item => { s with items := s.items ++ [item] }]
-    queries := [itemsQuery.handle fun s _ => s.items]
-    updates := [approve.handle (fun s _ => ({ s with approved := true }, s.items.length))
-      (validate := fun s _ => if s.items.isEmpty then .error "the order has no items" else .ok ())] }
-
-def orderBody (_ : Unit) : StWf Order String := do
-  Wf.waitUntil (·.approved)
-  let s ← Wf.get
-  let gs ← Wf.executeAll composeGreetingDef s.items
-  return String.intercalate " " gs
-
-def order : Workflow := orderDef.implWith {} orderHandlers orderBody
-```
-
-A query handler's type gives it no way to change the state, and an update's
-validator runs before the update changes anything; a rejected update leaves
-the run as it was (proved: `applyUpdate_rejected`). Queries and validators
-are answered at once, even while the program waits on a timer.
+Moved to the guide:
+[Workflow message passing](https://pklewing.github.io/lean-temporal-sdk/workflows/message-passing/)
+(state and handlers, `Wf.waitUntil`, sending messages from the client,
+signal-with-start and update-with-start).
 
 ### Failures
 
@@ -477,34 +452,9 @@ page of the guide shows how to connect (TLS, mutual TLS, API keys, Temporal
 Cloud), start a workflow and get its result, describe, list and count runs,
 and cancel or terminate them.
 
-A workflow handle also talks to the running workflow, typed by the same
-signal, query and update definitions its handlers use:
-
-```lean
-let h ← client.start orderDef () { id := "order-1", taskQueue := "lean-greeting" }
-h.signal addItem "tea"                            -- recorded; handled at the next workflow task
-let items ← h.query itemsQuery ()                 -- .ok ["tea"]
-match ← h.update approve () with                  -- waits for the update's result
-| .ok n => IO.println s!"approved {n} items"
-| .error f => IO.eprintln s!"rejected: {f}"       -- the validator's reason, or the handler's failure
-```
-
-`signalWithStart` signals a running workflow or starts it first, in one
-call, so one workflow per entity (customer, order, …) needs no check for
-whether it is running:
-
-```lean
-let h ← client.signalWithStart orderDef () { id := "order-7", taskQueue := "lean-greeting" }
-  addItem "tea"                                   -- starts order-7 if needed; the signal comes first
-
-let (h, n) ← client.updateWithStart orderDef () { id := "order-7", taskQueue := "lean-greeting" }
-  approve ()                                      -- the same for an update, with its result
-```
-
-A failed query (`QueryFailed`), a rejected update and an answer that does
-not decode (`DecodeError`) arrive as a `Failure`. `h.startUpdate` returns an
-`UpdateHandle` once the workflow has accepted the update; an update id makes
-sending it again safe.
+A workflow handle also sends signals, queries and updates to the running
+workflow; see the guide's
+[Workflow message passing](https://pklewing.github.io/lean-temporal-sdk/workflows/message-passing/#Lean-SDK-developer-guide--Workflows--Workflow-message-passing--Send-messages).
 
 ### TLS, mutual TLS, API keys, Temporal Cloud
 
